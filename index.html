@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Precios - Bruzzone Distribuidora</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .discount-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .discount-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .discount-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .discount-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .remove-discount {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .remove-discount:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+
+        .add-discount-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .add-discount-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .iva-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .iva-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .iva-option:hover {
+            border-color: #667eea;
+        }
+
+        .iva-option.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+        }
+
+        .results.hidden {
+            display: none;
+        }
+
+        .result-header {
+            text-align: center;
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .final-price {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .final-price-label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .final-price-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .final-price-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Calculadora de Precios</h1>
+            <p>Bruzzone Distribuidora</p>
+        </div>
+
+        <div class="form-group">
+            <label for="costo">💵 Costo Inicial</label>
+            <input type="number" id="costo" placeholder="Ej: 1000" step="0.01" min="0">
+        </div>
+
+        <div class="discount-container">
+            <label>🔽 Descuentos</label>
+            <div id="discounts-list">
+                <div class="discount-item">
+                    <input type="number" class="discount-input" placeholder="Descuento % (Ej: 15)" step="0.01" min="0" max="100">
+                    <button class="remove-discount" onclick="removeDiscount(this)">✖</button>
+                </div>
+            </div>
+            <button class="add-discount-btn" onclick="addDiscount()">➕ Agregar Descuento</button>
+        </div>
+
+        <div class="form-group">
+            <label for="ganancia">📈 Ganancia % (sobre precio con descuentos)</label>
+            <input type="number" id="ganancia" placeholder="Ej: 30" step="0.01" min="0">
+        </div>
+
+        <div class="form-group">
+            <label>🧾 IVA</label>
+            <div class="iva-selector">
+                <div class="iva-option active" data-iva="10.5" onclick="selectIva(this)">
+                    10.5%
+                </div>
+                <div class="iva-option" data-iva="21" onclick="selectIva(this)">
+                    21%
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-calculate" onclick="calcular()">🧮 Calcular Precio de Venta</button>
+
+        <div id="results" class="results hidden">
+            <div class="result-header">📊 Detalle del Cálculo</div>
+            
+            <div class="result-item">
+                <span class="result-label">Costo Inicial:</span>
+                <span class="result-value" id="res-costo">$0.00</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">Descuentos Aplicados:</span>
+                <span class="result-value" id="res-descuentos">$0.00</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">Precio con Descuentos:</span>
+                <span class="result-value" id="res-con-descuentos">$0.00</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">Ganancia (<span id="res-ganancia-porc">0</span>%):</span>
+                <span class="result-value" id="res-ganancia-valor">$0.00</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">Precio Sin IVA:</span>
+                <span class="result-value" id="res-sin-iva">$0.00</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">IVA (<span id="res-iva-porc">0</span>%):</span>
+                <span class="result-value" id="res-iva-valor">$0.00</span>
+            </div>
+            
+            <div class="final-price">
+                <div class="final-price-label">💰 PRECIO FINAL DE VENTA</div>
+                <div class="final-price-value" id="res-precio-final">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let discountCount = 1;
+
+        function addDiscount() {
+            discountCount++;
+            const discountsList = document.getElementById('discounts-list');
+            const newDiscount = document.createElement('div');
+            newDiscount.className = 'discount-item';
+            newDiscount.innerHTML = `
+                <input type="number" class="discount-input" placeholder="Descuento % (Ej: 15)" step="0.01" min="0" max="100">
+                <button class="remove-discount" onclick="removeDiscount(this)">✖</button>
+            `;
+            discountsList.appendChild(newDiscount);
+            
+            // Agregar event listener para cálculo automático
+            newDiscount.querySelector('.discount-input').addEventListener('input', function() {
+                if (document.getElementById('costo').value) {
+                    calcular();
+                }
+            });
+        }
+
+        function removeDiscount(button) {
+            const discountsList = document.getElementById('discounts-list');
+            if (discountsList.children.length > 1) {
+                button.parentElement.remove();
+                discountCount--;
+                if (document.getElementById('costo').value) {
+                    calcular();
+                }
+            }
+        }
+
+        function selectIva(element) {
+            document.querySelectorAll('.iva-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            element.classList.add('active');
+            if (document.getElementById('costo').value) {
+                calcular();
+            }
+        }
+
+        function formatMoney(value) {
+            return '$' + parseFloat(value).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function calcular() {
+            // Obtener valores
+            const costo = parseFloat(document.getElementById('costo').value) || 0;
+            const gananciaPorc = parseFloat(document.getElementById('ganancia').value) || 0;
+            const ivaSeleccionado = parseFloat(document.querySelector('.iva-option.active').dataset.iva);
+
+            if (costo === 0) {
+                alert('⚠️ Por favor ingresá el costo inicial');
+                return;
+            }
+
+            // Obtener todos los descuentos
+            const discountInputs = document.querySelectorAll('.discount-input');
+            const descuentos = [];
+            discountInputs.forEach(input => {
+                const valor = parseFloat(input.value) || 0;
+                if (valor > 0) {
+                    descuentos.push(valor);
+                }
+            });
+
+            // Calcular precio con descuentos en cascada
+            let precioConDescuentos = costo;
+            let totalDescuentos = 0;
+            
+            descuentos.forEach(desc => {
+                const descuentoValor = precioConDescuentos * (desc / 100);
+                totalDescuentos += descuentoValor;
+                precioConDescuentos -= descuentoValor;
+            });
+
+            // Calcular ganancia sobre precio con descuentos
+            const valorGanancia = precioConDescuentos * (gananciaPorc / 100);
+            const precioSinIva = precioConDescuentos + valorGanancia;
+
+            // Calcular IVA
+            const valorIva = precioSinIva * (ivaSeleccionado / 100);
+            const precioFinal = precioSinIva + valorIva;
+
+            // Mostrar resultados
+            document.getElementById('res-costo').textContent = formatMoney(costo);
+            document.getElementById('res-descuentos').textContent = formatMoney(totalDescuentos);
+            document.getElementById('res-con-descuentos').textContent = formatMoney(precioConDescuentos);
+            document.getElementById('res-ganancia-porc').textContent = gananciaPorc.toFixed(2);
+            document.getElementById('res-ganancia-valor').textContent = formatMoney(valorGanancia);
+            document.getElementById('res-sin-iva').textContent = formatMoney(precioSinIva);
+            document.getElementById('res-iva-porc').textContent = ivaSeleccionado;
+            document.getElementById('res-iva-valor').textContent = formatMoney(valorIva);
+            document.getElementById('res-precio-final').textContent = formatMoney(precioFinal);
+
+            // Mostrar sección de resultados
+            document.getElementById('results').classList.remove('hidden');
+
+            // Scroll suave a los resultados
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Calcular automáticamente al cambiar valores
+        document.getElementById('costo').addEventListener('input', function() {
+            if (this.value) {
+                calcular();
+            }
+        });
+
+        document.getElementById('ganancia').addEventListener('input', function() {
+            if (document.getElementById('costo').value) {
+                calcular();
+            }
+        });
+
+        // Calcular al cambiar descuentos
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('discount-input')) {
+                if (document.getElementById('costo').value) {
+                    calcular();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
